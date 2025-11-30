@@ -4,4 +4,10 @@ version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
-dependencies = []
+dependencies = [
+    "aio-pika>=9.5.7",
+    "huggingface-hub>=0.26.1",
+    "redis>=5.0.8",
+    "transformers>=4.45.0",
+    "torch>=2.5.0",
+]

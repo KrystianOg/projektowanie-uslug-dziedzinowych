@@ -6,4 +6,6 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "fastapi[all]>=0.119.0",
+    "aio-pika>=9.5.7",
+    "redis>=5.0.8",
 ]
