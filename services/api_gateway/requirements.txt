@@ -132,3 +132,7 @@ watchfiles==1.1.1
     # via uvicorn
 websockets==15.0.1
     # via uvicorn
+aio-pika==9.5.7
+    # via api-gateway (pyproject.toml)
+redis==5.2.1
+    # via api-gateway (pyproject.toml)

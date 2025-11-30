@@ -18,7 +18,7 @@ trade_executor = TradeExecutor()
 RABBITMQ_HOST = os.getenv("RABBITMQ_HOST")
 RABBITMQ_USER = os.getenv("RABBITMQ_USER")
 RABBITMQ_PASS = os.getenv("RABBITMQ_PASS")
-RAW_QUEUE_NAME = "raw_data_queue"
+SIGNAL_QUEUE_NAME = os.getenv("SIGNAL_QUEUE_NAME", "signal.trade_executor")
 
 RABBITMQ_URL = f"amqp://{RABBITMQ_USER}:{RABBITMQ_PASS}@{RABBITMQ_HOST}/"
 
@@ -26,7 +26,7 @@ RABBITMQ_URL = f"amqp://{RABBITMQ_USER}:{RABBITMQ_PASS}@{RABBITMQ_HOST}/"
 async def consume_signals():
     connection = await aio_pika.connect_robust(RABBITMQ_URL)
     channel = await connection.channel()
-    queue = await channel.declare_queue("signal.trade_executor", durable=True)
+    queue = await channel.declare_queue(SIGNAL_QUEUE_NAME, durable=True)
 
     async with queue.iterator() as q:
         async for message in q:

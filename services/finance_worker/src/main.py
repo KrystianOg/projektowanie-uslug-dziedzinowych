@@ -25,7 +25,7 @@ if ALPACA_SECRET == "":
     raise Exception('Please provide "ALPACA_SECRET"')
 
 channel: BlockingChannel
-RAW_QUEUE_NAME = "raw_data_queue"
+RAW_QUEUE_NAME = os.getenv("RAW_QUEUE_NAME", "raw_data_queue")
 
 
 def connect_to_rabbitmq() -> BlockingChannel:
