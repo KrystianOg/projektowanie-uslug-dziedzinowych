@@ -12,6 +12,9 @@ import PerformanceView from '@/views/analytics/PerformanceView.vue'
 import MLInsightsView from '@/views/analytics/MLInsightsView.vue'
 import SentimentView from '@/views/analytics/SentimentView.vue'
 
+import SignalsView from '@/views/data/SignalsView.vue'
+import ArticlesView from '@/views/data/ArticlesView.vue'
+
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
   routes: [
@@ -64,6 +67,16 @@ const router = createRouter({
       path: '/logs',
       name: "logs",
       component: LogsView
+    },
+    {
+      path: '/data/signals',
+      name: 'data-signals',
+      component: SignalsView
+    },
+    {
+      path: '/data/articles',
+      name: 'data-articles',
+      component: ArticlesView
     }
   ],
 })

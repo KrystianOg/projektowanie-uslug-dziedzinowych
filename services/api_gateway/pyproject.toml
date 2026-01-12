@@ -8,4 +8,6 @@ dependencies = [
     "fastapi[all]>=0.119.0",
     "aio-pika>=9.5.7",
     "redis>=5.0.8",
+    "sqlalchemy>=2.0.0",
+    "asyncpg>=0.29.0",
 ]

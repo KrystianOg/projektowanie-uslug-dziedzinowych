@@ -16,6 +16,8 @@ from transformers import (
     pipeline,
 )
 
+from database import save_article, save_signal
+
 logging.basicConfig(
     level=logging.INFO, format="%(asctime)s [ml-processor] %(levelname)s %(message)s"
 )
@@ -156,25 +158,44 @@ async def publish_signal(channel: aio_pika.Channel, signal: Dict[str, Any]) -> N
 async def handle_social_event(
     channel: aio_pika.Channel, payload: Dict[str, Any]
 ) -> None:
-    sentiment = await classify_sentiment(payload.get("text", ""))
+    text = payload.get("text", "")
+    headline = payload.get("headline", "")
+    logger.info("Analyzing sentiment for: %s", headline[:80] if headline else text[:80])
+
+    # Save article to database
+    article_id = await save_article(
+        headline=headline or text[:200],
+        summary=payload.get("summary"),
+        text=text,
+        url=payload.get("url"),
+        source=payload.get("source", "social"),
+        symbols=payload.get("symbols"),
+        published_at=None  # Could parse from payload if available
+    )
+
+    sentiment = await classify_sentiment(text)
     if not sentiment:
+        logger.warning("Sentiment analysis failed or returned no results")
         return
 
     label = sentiment["label"]
     score = sentiment["score"]
+    logger.info("Sentiment result: label=%s, confidence=%.2f (threshold=%.2f)", label, score, MIN_SENTIMENT_CONFIDENCE)
 
     if score < MIN_SENTIMENT_CONFIDENCE or label == "neutral":
-        logger.debug("Dropping weak sentiment (label=%s, score=%.2f)", label, score)
+        logger.info("Signal filtered: label=%s, score=%.2f (below threshold or neutral)", label, score)
         return
 
     action = "buy" if label.startswith("positive") else "sell"
     target_symbol = normalize_symbol((payload.get("symbols") or [DEFAULT_TRADE_SYMBOL])[0])
 
+    signal_timestamp = datetime.now(timezone.utc)
+
     signal = {
         "symbol": target_symbol,
         "action": action,
         "confidence": round(score, 4),
-        "timestamp": datetime.now(timezone.utc).isoformat(),
+        "timestamp": signal_timestamp.isoformat(),
         "sentiment": label,
         "headline": payload.get("headline"),
         "source": payload.get("source", "social"),
@@ -183,6 +204,22 @@ async def handle_social_event(
         "url": payload.get("url"),
     }
 
+    # Save signal to database
+    await save_signal(
+        symbol=target_symbol,
+        action=action,
+        confidence=round(score, 4),
+        timestamp=signal_timestamp,
+        sentiment=label,
+        sentiment_score=score,
+        headline=payload.get("headline"),
+        summary=payload.get("summary"),
+        url=payload.get("url"),
+        source=payload.get("source", "social"),
+        source_type=payload.get("source_type", "social"),
+        article_id=article_id
+    )
+
     await publish_signal(channel, signal)
     await cache_signal(signal)
 
@@ -190,7 +227,11 @@ async def handle_social_event(
 async def handle_market_event(payload: Dict[str, Any]) -> None:
     symbol = payload.get("symbol")
     if not symbol:
+        logger.warning("Market event missing symbol, skipping")
         return
+    bid_price = payload.get("bid_price")
+    ask_price = payload.get("ask_price")
+    logger.info("Caching market quote: symbol=%s, bid=%s, ask=%s", symbol, bid_price, ask_price)
     await redis_client.hset("quotes:latest", symbol, json.dumps(payload))
 
 
@@ -201,7 +242,7 @@ async def handle_payload(channel: aio_pika.Channel, payload: Dict[str, Any]) -> 
     elif source_type == "quote":
         await handle_market_event(payload)
     else:
-        logger.debug("Ignoring payload with unknown source_type=%s", source_type)
+        logger.warning("Ignoring payload with unknown source_type=%s", source_type)
 
 
 async def run() -> None:
@@ -229,6 +270,8 @@ async def run() -> None:
                         logger.warning("Received invalid JSON payload")
                         continue
 
+                    source_type = payload.get("source_type", "unknown")
+                    logger.info("Received message: source_type=%s", source_type)
                     await handle_payload(channel, payload)
     finally:
         if channel:

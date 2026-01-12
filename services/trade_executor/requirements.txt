@@ -8,6 +8,8 @@ alpaca-py==0.42.2
     # via trade-executor (pyproject.toml)
 annotated-types==0.7.0
     # via pydantic
+asyncpg==0.31.0
+    # via trade-executor (pyproject.toml)
 certifi==2025.10.5
     # via requests
 charset-normalizer==3.4.4
@@ -42,12 +44,15 @@ requests==2.32.5
     # via alpaca-py
 six==1.17.0
     # via python-dateutil
+sqlalchemy==2.0.45
+    # via trade-executor (pyproject.toml)
 sseclient-py==1.8.0
     # via alpaca-py
 typing-extensions==4.15.0
     # via
     #   pydantic
     #   pydantic-core
+    #   sqlalchemy
     #   typing-inspection
 typing-inspection==0.4.2
     # via pydantic

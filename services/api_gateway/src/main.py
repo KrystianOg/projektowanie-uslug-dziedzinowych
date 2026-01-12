@@ -11,6 +11,14 @@ from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 import redis.asyncio as redis
 
+from .database import (
+    get_signals_from_db,
+    get_trades_from_db,
+    get_articles_from_db,
+    get_signal_stats,
+    get_trade_stats,
+)
+
 origins = ["http://localhost:3000"]
 
 def env_or_default(key: str, default: str) -> str:
@@ -190,6 +198,35 @@ async def manual_signal(
     await publish_signal(channel, signal)
     await cache_signal(cache, signal)
     return signal
+
+
+@app.get("/db/signals")
+async def get_signals(limit: int = 50, offset: int = 0):
+    """Get signals from database with pagination."""
+    return await get_signals_from_db(limit=min(limit, 200), offset=offset)
+
+
+@app.get("/db/trades")
+async def get_trades(limit: int = 50, offset: int = 0):
+    """Get executed trades from database with pagination."""
+    return await get_trades_from_db(limit=min(limit, 200), offset=offset)
+
+
+@app.get("/db/articles")
+async def get_articles(limit: int = 50, offset: int = 0):
+    """Get articles from database with pagination."""
+    return await get_articles_from_db(limit=min(limit, 200), offset=offset)
+
+
+@app.get("/db/stats")
+async def get_stats():
+    """Get statistics about signals and trades."""
+    signal_stats = await get_signal_stats()
+    trade_stats = await get_trade_stats()
+    return {
+        "signals": signal_stats,
+        "trades": trade_stats,
+    }
 
 
 @app.websocket("/ws")

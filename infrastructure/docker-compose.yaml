@@ -24,13 +24,14 @@ services:
     image: postgres:17-alpine
     container_name: db
     ports:
-      - "5432:5432"
+      - "5433:5432"
     environment:
       POSTGRES_USER: ${POSTGRES_USER}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
       POSTGRES_DB: ${POSTGRES_DB}
     volumes:
       - timescale_data:/var/lib/postgresql/data
+      - ./init.sql:/docker-entrypoint-initdb.d/init.sql
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U admin -d trading_db"]
       interval: 3s
@@ -119,8 +120,12 @@ services:
       - HF_API_TOKEN=${HF_API_TOKEN}
       - MIN_SENTIMENT_CONFIDENCE=${MIN_SENTIMENT_CONFIDENCE}
       - DEFAULT_TRADE_SYMBOL=${DEFAULT_TRADE_SYMBOL}
+      - DATABASE_URL=${DATABASE_URL}
     depends_on:
       rabbitmq:
+        condition: service_healthy
+        restart: true
+      db:
         condition: service_healthy
         restart: true
     restart: unless-stopped
@@ -141,6 +146,7 @@ services:
       - ALLOWED_SYMBOLS=${ALLOWED_SYMBOLS}
       - ALPACA_API_KEY=${ALPACA_API_KEY}
       - ALPACA_SECRET=${ALPACA_SECRET}
+      - DATABASE_URL=${DATABASE_URL}
     depends_on:
       rabbitmq:
         condition: service_healthy
@@ -170,8 +176,9 @@ services:
       - REDIS_PUBSUB_CHANNEL=${REDIS_PUBSUB_CHANNEL}
       - REDIS_SIGNAL_HISTORY=${REDIS_SIGNAL_HISTORY}
       - DEFAULT_TRADE_SYMBOL=${DEFAULT_TRADE_SYMBOL}
+      - DATABASE_URL=${DATABASE_URL}
     depends_on:
-      redis: 
+      redis:
         condition: service_healthy
         restart: true
       db:
