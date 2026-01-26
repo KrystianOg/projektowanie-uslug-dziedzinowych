@@ -1,16 +1,13 @@
 <script setup lang="ts">
 import { ref, onMounted, computed } from 'vue'
-import { useAPIGateway } from '@/composables/useAPIGateway'
 import { api, type Stats, type Signal, type Trade } from '@/services/api'
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
-const { ws } = useAPIGateway()
 
 const stats = ref<Stats | null>(null)
 const recentSignals = ref<Signal[]>([])
 const recentTrades = ref<Trade[]>([])
-const liveSignals = ref<any[]>([])
 const loading = ref(true)
 
 const loadDashboard = async () => {
@@ -49,23 +46,6 @@ const successRate = computed(() => {
   if (total === 0) return 0
   return ((stats.value.trades.submitted / total) * 100).toFixed(1)
 })
-
-// Watch for live signals via WebSocket
-if (ws.data) {
-  try {
-    const data = JSON.parse(ws.data.value as string)
-    if (data.type === 'bootstrap') {
-      liveSignals.value = data.signals || []
-    } else if (data.symbol) {
-      liveSignals.value.unshift(data)
-      if (liveSignals.value.length > 5) {
-        liveSignals.value = liveSignals.value.slice(0, 5)
-      }
-    }
-  } catch (e) {
-    // ignore parse errors
-  }
-}
 
 onMounted(loadDashboard)
 </script>

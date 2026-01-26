@@ -169,3 +169,9 @@ The system now implements the architecture from the provided diagram:
 
 > [!TIP]
 > Provide a Hugging Face API token through `HF_API_TOKEN` for higher rate limits, or leave it blank to use the public endpoint.
+
+## Notes
+
+- Co to jest analiza fundamentalna
+- Co to jest analiza techniczna
+- 
