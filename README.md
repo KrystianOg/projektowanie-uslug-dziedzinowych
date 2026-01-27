@@ -71,7 +71,6 @@ graph TD
     Dashboard -.-> |Manual Actions| APIGateway -.-> TradeExecutor
 ```
 
-
 ## Directory Structure
 
 ```bash
@@ -79,7 +78,7 @@ graph TD
 ├── infrastructure/
 │   ├── docker-compose.yaml # Main service definitions
 │   ├── .env.example        # Example environment configuration
-│   └── Makefile            # Helper scripts for setup 
+│   └── Makefile            # Helper scripts for setup
 ├── dashboard/
 ├── services/
 │   ├── api_gateway/
@@ -111,6 +110,7 @@ Review the file and fill in any missing values - some services may fail to start
 **Required API Keys**
 
 To use the Alpaca Trading API, create an account at [Alpaca](https://alpaca.markets/) and obtain your credentials.
+
 - **Paper Account:** in the top-left corner of the dashboard, select or create a **Paper** account. This mode is for development and testing strategies - it does **not** involve real money.
 - **API Keys:** Available under [Profile Settings &rarr; Manage Accounts](https://app.alpaca.markets/user/profile#manage-accounts)
   Each user can create up to **three** paper accounts.
@@ -119,6 +119,7 @@ To use the Alpaca Trading API, create an account at [Alpaca](https://alpaca.mark
 > Never share or commit your API keys.
 
 ---
+
 ### 2. Build and Run Containers
 
 Once all secrets are configured, build and start the local environment:
@@ -145,6 +146,20 @@ make compile-all
 
 This will generate or update `requirements.txt` for every service that contains a `uv.lock` file, ensuring all dependencies are in sync across the project.
 
+## Pre-commit
+
+If you don't have pre-commit installed:
+
+```sh
+pip install pre-commit
+```
+
+Then install hooks into local repository
+
+```sha
+pre-commit install
+```
+
 ## Signal Processing & Caching Pipeline
 
 The system now implements the architecture from the provided diagram:
@@ -169,9 +184,3 @@ The system now implements the architecture from the provided diagram:
 
 > [!TIP]
 > Provide a Hugging Face API token through `HF_API_TOKEN` for higher rate limits, or leave it blank to use the public endpoint.
-
-## Notes
-
-- Co to jest analiza fundamentalna
-- Co to jest analiza techniczna
-- 

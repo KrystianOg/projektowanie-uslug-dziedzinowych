@@ -1,50 +1,50 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { api, type Trade } from '@/services/api'
+import { ref, onMounted } from "vue";
+import { api, type Trade } from "@/services/api";
 
-const trades = ref<Trade[]>([])
-const loading = ref(true)
-const error = ref<string | null>(null)
-const limit = ref(50)
-const offset = ref(0)
+const trades = ref<Trade[]>([]);
+const loading = ref(true);
+const error = ref<string | null>(null);
+const limit = ref(50);
+const offset = ref(0);
 
 const loadTrades = async () => {
-  loading.value = true
-  error.value = null
+  loading.value = true;
+  error.value = null;
   try {
-    trades.value = await api.getTrades(limit.value, offset.value)
+    trades.value = await api.getTrades(limit.value, offset.value);
   } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Failed to load trades'
+    error.value = err instanceof Error ? err.message : "Failed to load trades";
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 
 const nextPage = () => {
-  offset.value += limit.value
-  loadTrades()
-}
+  offset.value += limit.value;
+  loadTrades();
+};
 
 const prevPage = () => {
-  offset.value = Math.max(0, offset.value - limit.value)
-  loadTrades()
-}
+  offset.value = Math.max(0, offset.value - limit.value);
+  loadTrades();
+};
 
 const getActionClass = (action: string) => {
-  return action === 'buy' ? 'action-buy' : 'action-sell'
-}
+  return action === "buy" ? "action-buy" : "action-sell";
+};
 
 const getStatusClass = (status: string) => {
-  if (status === 'submitted') return 'status-success'
-  if (status === 'failed') return 'status-error'
-  return 'status-pending'
-}
+  if (status === "submitted") return "status-success";
+  if (status === "failed") return "status-error";
+  return "status-pending";
+};
 
 const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleString()
-}
+  return new Date(dateString).toLocaleString();
+};
 
-onMounted(loadTrades)
+onMounted(loadTrades);
 </script>
 
 <template>
@@ -85,7 +85,9 @@ onMounted(loadTrades)
                 </span>
               </td>
               <td class="quantity">{{ trade.quantity.toFixed(6) }}</td>
-              <td class="confidence">{{ (trade.confidence * 100).toFixed(1) }}%</td>
+              <td class="confidence">
+                {{ (trade.confidence * 100).toFixed(1) }}%
+              </td>
               <td>
                 <span class="badge" :class="getStatusClass(trade.status)">
                   {{ trade.status }}
@@ -103,17 +105,24 @@ onMounted(loadTrades)
         </table>
       </div>
 
-      <div v-if="trades.some(t => t.error_message)" class="errors-section">
+      <div v-if="trades.some((t) => t.error_message)" class="errors-section">
         <h3>Failed Trades</h3>
-        <div v-for="trade in trades.filter(t => t.error_message)" :key="'error-' + trade.id" class="error-item">
-          <strong>Trade #{{ trade.id }} ({{ trade.symbol }}):</strong> {{ trade.error_message }}
+        <div
+          v-for="trade in trades.filter((t) => t.error_message)"
+          :key="'error-' + trade.id"
+          class="error-item"
+        >
+          <strong>Trade #{{ trade.id }} ({{ trade.symbol }}):</strong>
+          {{ trade.error_message }}
         </div>
       </div>
 
       <div class="pagination">
         <button @click="prevPage" :disabled="offset === 0">Previous</button>
         <span>Showing {{ offset + 1 }} - {{ offset + trades.length }}</span>
-        <button @click="nextPage" :disabled="trades.length < limit">Next</button>
+        <button @click="nextPage" :disabled="trades.length < limit">
+          Next
+        </button>
       </div>
     </div>
   </main>
@@ -140,7 +149,7 @@ onMounted(loadTrades)
 
 .controls button {
   padding: 0.5rem 1rem;
-  background: #4CAF50;
+  background: #4caf50;
   color: white;
   border: none;
   border-radius: 4px;
@@ -297,7 +306,7 @@ onMounted(loadTrades)
 
 .pagination button {
   padding: 0.5rem 1rem;
-  background: #2196F3;
+  background: #2196f3;
   color: white;
   border: none;
   border-radius: 4px;

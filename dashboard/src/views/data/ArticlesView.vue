@@ -1,40 +1,41 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { api, type Article } from '@/services/api'
+import { ref, onMounted } from "vue";
+import { api, type Article } from "@/services/api";
 
-const articles = ref<Article[]>([])
-const loading = ref(true)
-const error = ref<string | null>(null)
-const limit = ref(50)
-const offset = ref(0)
+const articles = ref<Article[]>([]);
+const loading = ref(true);
+const error = ref<string | null>(null);
+const limit = ref(50);
+const offset = ref(0);
 
 const loadArticles = async () => {
-  loading.value = true
-  error.value = null
+  loading.value = true;
+  error.value = null;
   try {
-    articles.value = await api.getArticles(limit.value, offset.value)
+    articles.value = await api.getArticles(limit.value, offset.value);
   } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Failed to load articles'
+    error.value =
+      err instanceof Error ? err.message : "Failed to load articles";
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 
 const nextPage = () => {
-  offset.value += limit.value
-  loadArticles()
-}
+  offset.value += limit.value;
+  loadArticles();
+};
 
 const prevPage = () => {
-  offset.value = Math.max(0, offset.value - limit.value)
-  loadArticles()
-}
+  offset.value = Math.max(0, offset.value - limit.value);
+  loadArticles();
+};
 
 const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleString()
-}
+  return new Date(dateString).toLocaleString();
+};
 
-onMounted(loadArticles)
+onMounted(loadArticles);
 </script>
 
 <template>
@@ -55,13 +56,18 @@ onMounted(loadArticles)
         <div v-for="article in articles" :key="article.id" class="article-card">
           <div class="article-header">
             <h3 class="article-title">
-              <a v-if="article.url" :href="article.url" target="_blank" rel="noopener">
+              <a
+                v-if="article.url"
+                :href="article.url"
+                target="_blank"
+                rel="noopener"
+              >
                 {{ article.headline }}
               </a>
               <span v-else>{{ article.headline }}</span>
             </h3>
             <div class="article-meta">
-              <span class="source">{{ article.source || 'Unknown' }}</span>
+              <span class="source">{{ article.source || "Unknown" }}</span>
               <span class="date">{{ formatDate(article.created_at) }}</span>
             </div>
           </div>
@@ -70,8 +76,15 @@ onMounted(loadArticles)
             {{ article.summary }}
           </div>
 
-          <div v-if="article.symbols && article.symbols.length > 0" class="article-symbols">
-            <span class="symbol-badge" v-for="symbol in article.symbols" :key="symbol">
+          <div
+            v-if="article.symbols && article.symbols.length > 0"
+            class="article-symbols"
+          >
+            <span
+              class="symbol-badge"
+              v-for="symbol in article.symbols"
+              :key="symbol"
+            >
               {{ symbol }}
             </span>
           </div>
@@ -85,7 +98,9 @@ onMounted(loadArticles)
       <div class="pagination">
         <button @click="prevPage" :disabled="offset === 0">Previous</button>
         <span>Showing {{ offset + 1 }} - {{ offset + articles.length }}</span>
-        <button @click="nextPage" :disabled="articles.length < limit">Next</button>
+        <button @click="nextPage" :disabled="articles.length < limit">
+          Next
+        </button>
       </div>
     </div>
   </main>
@@ -112,7 +127,7 @@ onMounted(loadArticles)
 
 .controls button {
   padding: 0.5rem 1rem;
-  background: #4CAF50;
+  background: #4caf50;
   color: white;
   border: none;
   border-radius: 4px;
@@ -160,7 +175,9 @@ onMounted(loadArticles)
   border: 1px solid #e0e0e0;
   border-radius: 8px;
   padding: 1.5rem;
-  transition: box-shadow 0.2s, transform 0.2s;
+  transition:
+    box-shadow 0.2s,
+    transform 0.2s;
 }
 
 .article-card:hover {
@@ -253,7 +270,7 @@ onMounted(loadArticles)
 
 .pagination button {
   padding: 0.5rem 1rem;
-  background: #2196F3;
+  background: #2196f3;
   color: white;
   border: none;
   border-radius: 4px;

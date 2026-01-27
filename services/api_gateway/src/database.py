@@ -6,10 +6,12 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://admin:admin@db:5432/trading_db")
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 engine = create_async_engine(DATABASE_URL, echo=False, pool_pre_ping=True)
-async_session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+async_session_factory = async_sessionmaker(
+    engine, class_=AsyncSession, expire_on_commit=False
+)
 
 
 async def get_signals_from_db(limit: int = 50, offset: int = 0) -> List[Dict[str, Any]]:
@@ -26,7 +28,7 @@ async def get_signals_from_db(limit: int = 50, offset: int = 0) -> List[Dict[str
                     ORDER BY timestamp DESC
                     LIMIT :limit OFFSET :offset
                 """),
-                {"limit": limit, "offset": offset}
+                {"limit": limit, "offset": offset},
             )
             rows = result.fetchall()
             return [
@@ -67,7 +69,7 @@ async def get_trades_from_db(limit: int = 50, offset: int = 0) -> List[Dict[str,
                     ORDER BY executed_at DESC
                     LIMIT :limit OFFSET :offset
                 """),
-                {"limit": limit, "offset": offset}
+                {"limit": limit, "offset": offset},
             )
             rows = result.fetchall()
             return [
@@ -92,7 +94,9 @@ async def get_trades_from_db(limit: int = 50, offset: int = 0) -> List[Dict[str,
         return []
 
 
-async def get_articles_from_db(limit: int = 50, offset: int = 0) -> List[Dict[str, Any]]:
+async def get_articles_from_db(
+    limit: int = 50, offset: int = 0
+) -> List[Dict[str, Any]]:
     """Fetch articles from the database."""
     try:
         async with async_session_factory() as session:
@@ -105,7 +109,7 @@ async def get_articles_from_db(limit: int = 50, offset: int = 0) -> List[Dict[st
                     ORDER BY created_at DESC
                     LIMIT :limit OFFSET :offset
                 """),
-                {"limit": limit, "offset": offset}
+                {"limit": limit, "offset": offset},
             )
             rows = result.fetchall()
             return [

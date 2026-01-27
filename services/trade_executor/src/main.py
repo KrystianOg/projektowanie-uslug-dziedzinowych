@@ -11,8 +11,7 @@ from models import Signal
 import logging
 
 logging.basicConfig(
-    level=logging.INFO,
-    format="%(asctime)s [trade-executor] %(levelname)s %(message)s"
+    level=logging.INFO, format="%(asctime)s [trade-executor] %(levelname)s %(message)s"
 )
 logger = logging.getLogger(__name__)
 
@@ -38,7 +37,9 @@ async def consume_signals():
         async for message in q:
             async with message.process():
                 signal_dict = json.loads(message.body)
-                logger.info(f"Received signal: {signal_dict.get('symbol')} {signal_dict.get('action')} confidence={signal_dict.get('confidence')}")
+                logger.info(
+                    f"Received signal: {signal_dict.get('symbol')} {signal_dict.get('action')} confidence={signal_dict.get('confidence')}"
+                )
                 signal = Signal.from_dict(signal_dict)
 
                 if signal is None:
@@ -46,7 +47,9 @@ async def consume_signals():
                     continue
 
                 if not risk_validator.is_safe(signal):
-                    logger.warning(f"Signal failed risk validation: {signal.symbol} confidence={signal.confidence}")
+                    logger.warning(
+                        f"Signal failed risk validation: {signal.symbol} confidence={signal.confidence}"
+                    )
                     continue
 
                 await trade_executor.order(signal)

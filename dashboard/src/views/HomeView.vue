@@ -1,53 +1,53 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
-import { api, type Stats, type Signal, type Trade } from '@/services/api'
-import { useRouter } from 'vue-router'
+import { ref, onMounted, computed } from "vue";
+import { api, type Stats, type Signal, type Trade } from "@/services/api";
+import { useRouter } from "vue-router";
 
-const router = useRouter()
+const router = useRouter();
 
-const stats = ref<Stats | null>(null)
-const recentSignals = ref<Signal[]>([])
-const recentTrades = ref<Trade[]>([])
-const loading = ref(true)
+const stats = ref<Stats | null>(null);
+const recentSignals = ref<Signal[]>([]);
+const recentTrades = ref<Trade[]>([]);
+const loading = ref(true);
 
 const loadDashboard = async () => {
-  loading.value = true
+  loading.value = true;
   try {
     const [statsData, signalsData, tradesData] = await Promise.all([
       api.getStats(),
       api.getSignals(10, 0),
-      api.getTrades(10, 0)
-    ])
-    stats.value = statsData
-    recentSignals.value = signalsData
-    recentTrades.value = tradesData
+      api.getTrades(10, 0),
+    ]);
+    stats.value = statsData;
+    recentSignals.value = signalsData;
+    recentTrades.value = tradesData;
   } catch (error) {
-    console.error('Failed to load dashboard:', error)
+    console.error("Failed to load dashboard:", error);
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 
 const formatDate = (dateString: string) => {
-  const date = new Date(dateString)
-  const now = new Date()
-  const diff = now.getTime() - date.getTime()
-  const minutes = Math.floor(diff / 60000)
+  const date = new Date(dateString);
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+  const minutes = Math.floor(diff / 60000);
 
-  if (minutes < 1) return 'Just now'
-  if (minutes < 60) return `${minutes}m ago`
-  if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`
-  return date.toLocaleDateString()
-}
+  if (minutes < 1) return "Just now";
+  if (minutes < 60) return `${minutes}m ago`;
+  if (minutes < 1440) return `${Math.floor(minutes / 60)}h ago`;
+  return date.toLocaleDateString();
+};
 
 const successRate = computed(() => {
-  if (!stats.value) return 0
-  const total = stats.value.trades.total
-  if (total === 0) return 0
-  return ((stats.value.trades.submitted / total) * 100).toFixed(1)
-})
+  if (!stats.value) return 0;
+  const total = stats.value.trades.total;
+  if (total === 0) return 0;
+  return ((stats.value.trades.submitted / total) * 100).toFixed(1);
+});
 
-onMounted(loadDashboard)
+onMounted(loadDashboard);
 </script>
 
 <template>
@@ -71,7 +71,9 @@ onMounted(loadDashboard)
             <div class="stat-value">{{ stats.signals.total }}</div>
             <div class="stat-detail">
               <span class="buy-count">{{ stats.signals.buy_count }} BUY</span>
-              <span class="sell-count">{{ stats.signals.sell_count }} SELL</span>
+              <span class="sell-count"
+                >{{ stats.signals.sell_count }} SELL</span
+              >
             </div>
           </div>
         </div>
@@ -89,7 +91,9 @@ onMounted(loadDashboard)
           <div class="stat-icon">🎯</div>
           <div class="stat-content">
             <div class="stat-label">Avg Confidence</div>
-            <div class="stat-value">{{ (stats.signals.avg_confidence * 100).toFixed(1) }}%</div>
+            <div class="stat-value">
+              {{ (stats.signals.avg_confidence * 100).toFixed(1) }}%
+            </div>
             <div class="stat-detail">Across all signals</div>
           </div>
         </div>
@@ -98,7 +102,9 @@ onMounted(loadDashboard)
           <div class="stat-icon">📈</div>
           <div class="stat-content">
             <div class="stat-label">Total Volume</div>
-            <div class="stat-value">{{ stats.trades.total_quantity.toFixed(4) }}</div>
+            <div class="stat-value">
+              {{ stats.trades.total_quantity.toFixed(4) }}
+            </div>
             <div class="stat-detail">Crypto units traded</div>
           </div>
         </div>
@@ -109,20 +115,36 @@ onMounted(loadDashboard)
         <div class="activity-column">
           <div class="section-header">
             <h2>Recent Signals</h2>
-            <button @click="router.push('/data/signals')" class="view-all-btn">View All →</button>
+            <button @click="router.push('/data/signals')" class="view-all-btn">
+              View All →
+            </button>
           </div>
           <div class="activity-list">
-            <div v-if="recentSignals.length === 0" class="empty-state">No signals yet</div>
-            <div v-else v-for="signal in recentSignals.slice(0, 5)" :key="signal.id" class="activity-item">
+            <div v-if="recentSignals.length === 0" class="empty-state">
+              No signals yet
+            </div>
+            <div
+              v-else
+              v-for="signal in recentSignals.slice(0, 5)"
+              :key="signal.id"
+              class="activity-item"
+            >
               <div class="activity-main">
                 <span class="symbol">{{ signal.symbol }}</span>
-                <span class="badge" :class="signal.action === 'buy' ? 'badge-buy' : 'badge-sell'">
+                <span
+                  class="badge"
+                  :class="signal.action === 'buy' ? 'badge-buy' : 'badge-sell'"
+                >
                   {{ signal.action.toUpperCase() }}
                 </span>
-                <span class="confidence">{{ (signal.confidence * 100).toFixed(0) }}%</span>
+                <span class="confidence"
+                  >{{ (signal.confidence * 100).toFixed(0) }}%</span
+                >
               </div>
               <div class="activity-meta">
-                <span class="headline">{{ signal.headline || 'No headline' }}</span>
+                <span class="headline">{{
+                  signal.headline || "No headline"
+                }}</span>
                 <span class="time">{{ formatDate(signal.timestamp) }}</span>
               </div>
             </div>
@@ -132,20 +154,42 @@ onMounted(loadDashboard)
         <div class="activity-column">
           <div class="section-header">
             <h2>Recent Trades</h2>
-            <button @click="router.push('/trading/history')" class="view-all-btn">View All →</button>
+            <button
+              @click="router.push('/trading/history')"
+              class="view-all-btn"
+            >
+              View All →
+            </button>
           </div>
           <div class="activity-list">
-            <div v-if="recentTrades.length === 0" class="empty-state">No trades yet</div>
-            <div v-else v-for="trade in recentTrades.slice(0, 5)" :key="trade.id" class="activity-item">
+            <div v-if="recentTrades.length === 0" class="empty-state">
+              No trades yet
+            </div>
+            <div
+              v-else
+              v-for="trade in recentTrades.slice(0, 5)"
+              :key="trade.id"
+              class="activity-item"
+            >
               <div class="activity-main">
                 <span class="symbol">{{ trade.symbol }}</span>
-                <span class="badge" :class="trade.action === 'buy' ? 'badge-buy' : 'badge-sell'">
+                <span
+                  class="badge"
+                  :class="trade.action === 'buy' ? 'badge-buy' : 'badge-sell'"
+                >
                   {{ trade.action.toUpperCase() }}
                 </span>
                 <span class="quantity">{{ trade.quantity.toFixed(4) }}</span>
               </div>
               <div class="activity-meta">
-                <span class="badge-status" :class="trade.status === 'submitted' ? 'status-success' : 'status-error'">
+                <span
+                  class="badge-status"
+                  :class="
+                    trade.status === 'submitted'
+                      ? 'status-success'
+                      : 'status-error'
+                  "
+                >
                   {{ trade.status }}
                 </span>
                 <span class="time">{{ formatDate(trade.executed_at) }}</span>
@@ -183,7 +227,7 @@ onMounted(loadDashboard)
 
 .refresh-btn {
   padding: 0.75rem 1.5rem;
-  background: #4CAF50;
+  background: #4caf50;
   color: white;
   border: none;
   border-radius: 8px;
@@ -260,7 +304,7 @@ onMounted(loadDashboard)
 }
 
 .buy-count {
-  color: #4CAF50;
+  color: #4caf50;
   font-weight: 600;
   margin-right: 0.5rem;
 }
@@ -299,7 +343,7 @@ onMounted(loadDashboard)
 .view-all-btn {
   background: none;
   border: none;
-  color: #2196F3;
+  color: #2196f3;
   cursor: pointer;
   font-size: 0.9375rem;
   font-weight: 600;

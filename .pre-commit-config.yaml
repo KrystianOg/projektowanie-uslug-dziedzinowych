@@ -1,0 +1,111 @@
+# Pre-commit hooks configuration
+# See https://pre-commit.com for more information
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v6.0.0
+    hooks:
+      - id: trailing-whitespace
+        exclude: ^.*\.(md|markdown)$
+      - id: end-of-file-fixer
+      - id: check-yaml
+      - id: check-json
+      - id: check-toml
+      - id: check-added-large-files
+        args: ["--maxkb=1000"]
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: mixed-line-ending
+
+  # Python linting with Ruff
+  - repo: https://github.com/astral-sh/ruff-pre-commit
+    rev: v0.14.14
+    hooks:
+      - id: ruff
+        args: [--fix]
+        files: ^services/.*\.py$
+      - id: ruff-format
+        files: ^services/.*\.py$
+
+  # Python type checking with mypy
+  - repo: https://github.com/pre-commit/mirrors-mypy
+    rev: v1.19.1
+    hooks:
+      - id: mypy
+        args:
+          [
+            --explicit-package-bases,
+            --namespace-packages,
+            --config-file=mypy.ini,
+          ]
+        files: ^services/.*\.py$
+        additional_dependencies:
+          - types-redis
+          - types-requests
+
+  # Python docstring linting
+  - repo: https://github.com/pycqa/pydocstyle
+    rev: 6.3.0
+    hooks:
+      - id: pydocstyle
+        files: ^services/.*\.py$
+        args:
+          - --convention=google
+          - --add-ignore=D100,D101,D102,D103,D104,D105,D107
+
+  # JavaScript/TypeScript formatting with Prettier
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: v4.0.0-alpha.8
+    hooks:
+      - id: prettier
+        files: ^dashboard/.*\.(js|ts|vue|json|css|md)$
+
+  # JavaScript/TypeScript linting with ESLint
+  - repo: https://github.com/pre-commit/mirrors-eslint
+    rev: v10.0.0-rc.1
+    hooks:
+      - id: eslint
+        files: ^dashboard/.*\.(js|ts|vue)$
+        additional_dependencies:
+          - eslint@8.56.0
+          - eslint-plugin-vue
+          - "@typescript-eslint/eslint-plugin"
+          - "@typescript-eslint/parser"
+        exclude: ^(node_modules/|dist/|build/)
+
+  # Dockerfile linting
+  - repo: https://github.com/hadolint/hadolint
+    rev: v2.14.0
+    hooks:
+      - id: hadolint-docker
+        files: Dockerfile.*
+
+  # YAML linting
+  - repo: https://github.com/adrienverge/yamllint
+    rev: v1.38.0
+    hooks:
+      - id: yamllint
+        args: [-c=.yamllint.yaml]
+        exclude: ^(node_modules/|venv/|\.venv/)
+
+  # Markdown linting
+  - repo: https://github.com/igorshubovych/markdownlint-cli
+    rev: v0.47.0
+    hooks:
+      - id: markdownlint
+        args: ["--config", ".markdownlint.yaml", "--fix"]
+        exclude: ^(node_modules/|venv/|\.venv/|CHANGELOG\.md)
+
+  # Secret scanning
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: v1.5.0
+    hooks:
+      - id: detect-secrets
+        args:
+          ["--baseline", ".secrets.baseline", "--exclude-files", '.*\.example$']
+        exclude: package.lock.json
+
+# Configuration for specific hooks
+default_language_version:
+  python: python3.13
+  node: 22.0.0

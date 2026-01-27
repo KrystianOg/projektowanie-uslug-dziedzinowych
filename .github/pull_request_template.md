@@ -26,9 +26,9 @@ Closes #
 
 <!-- List the main changes made in this PR -->
 
-- 
-- 
-- 
+-
+-
+-
 
 ## Testing
 
@@ -40,9 +40,9 @@ Closes #
 
 ### Test Steps
 
-1. 
-2. 
-3. 
+1.
+2.
+3.
 
 ## Screenshots/Recordings
 
@@ -66,4 +66,3 @@ Closes #
 ## Reviewer Notes
 
 <!-- Specific areas you'd like reviewers to focus on -->
-

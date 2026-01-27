@@ -23,6 +23,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
 def env_or_default(key: str, default: str) -> str:
     value = os.getenv(key, "").strip()
     return value or default
@@ -170,7 +171,7 @@ async def handle_social_event(
         url=payload.get("url"),
         source=payload.get("source", "social"),
         symbols=payload.get("symbols"),
-        published_at=None  # Could parse from payload if available
+        published_at=None,  # Could parse from payload if available
     )
 
     sentiment = await classify_sentiment(text)
@@ -180,14 +181,25 @@ async def handle_social_event(
 
     label = sentiment["label"]
     score = sentiment["score"]
-    logger.info("Sentiment result: label=%s, confidence=%.2f (threshold=%.2f)", label, score, MIN_SENTIMENT_CONFIDENCE)
+    logger.info(
+        "Sentiment result: label=%s, confidence=%.2f (threshold=%.2f)",
+        label,
+        score,
+        MIN_SENTIMENT_CONFIDENCE,
+    )
 
     if score < MIN_SENTIMENT_CONFIDENCE or label == "neutral":
-        logger.info("Signal filtered: label=%s, score=%.2f (below threshold or neutral)", label, score)
+        logger.info(
+            "Signal filtered: label=%s, score=%.2f (below threshold or neutral)",
+            label,
+            score,
+        )
         return
 
     action = "buy" if label.startswith("positive") else "sell"
-    target_symbol = normalize_symbol((payload.get("symbols") or [DEFAULT_TRADE_SYMBOL])[0])
+    target_symbol = normalize_symbol(
+        (payload.get("symbols") or [DEFAULT_TRADE_SYMBOL])[0]
+    )
 
     signal_timestamp = datetime.now(timezone.utc)
 
@@ -217,7 +229,7 @@ async def handle_social_event(
         url=payload.get("url"),
         source=payload.get("source", "social"),
         source_type=payload.get("source_type", "social"),
-        article_id=article_id
+        article_id=article_id,
     )
 
     await publish_signal(channel, signal)
@@ -231,7 +243,9 @@ async def handle_market_event(payload: Dict[str, Any]) -> None:
         return
     bid_price = payload.get("bid_price")
     ask_price = payload.get("ask_price")
-    logger.info("Caching market quote: symbol=%s, bid=%s, ask=%s", symbol, bid_price, ask_price)
+    logger.info(
+        "Caching market quote: symbol=%s, bid=%s, ask=%s", symbol, bid_price, ask_price
+    )
     await redis_client.hset("quotes:latest", symbol, json.dumps(payload))
 
 
@@ -279,7 +293,7 @@ async def run() -> None:
         if connection:
             await connection.close()
         await redis_client.close()
-        await redis_client.wait_closed()
+        await redis_client.wait_closed()  # type: ignore
 
 
 if __name__ == "__main__":

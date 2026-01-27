@@ -1,7 +1,7 @@
 from __future__ import annotations
 
 import os
-from typing import List, Dict, Any
+from typing import List
 from pathlib import Path
 
 import pytest
@@ -11,6 +11,7 @@ from transformers import (
     AutoTokenizer,
     pipeline,
 )
+
 
 def load_env_from_project() -> None:
     env_path = Path(__file__).resolve().parents[2] / "infrastructure" / ".env"

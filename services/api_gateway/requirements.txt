@@ -35,6 +35,8 @@ fastapi-cli==0.0.13
     # via fastapi
 fastapi-cloud-cli==0.3.1
     # via fastapi-cli
+greenlet==3.3.1
+    # via sqlalchemy
 h11==0.16.0
     # via
     #   httpcore

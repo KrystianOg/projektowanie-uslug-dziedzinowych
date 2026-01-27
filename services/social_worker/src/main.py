@@ -15,6 +15,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger(__name__)
 
+
 def env_or_default(key: str, default: str) -> str:
     value = os.getenv(key, "").strip()
     return value or default

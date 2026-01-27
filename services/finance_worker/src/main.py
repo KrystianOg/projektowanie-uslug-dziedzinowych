@@ -2,7 +2,6 @@ import os
 import json
 import logging
 
-from typing import Any
 
 from alpaca.data.live import CryptoDataStream
 from alpaca.data.models.quotes import Quote

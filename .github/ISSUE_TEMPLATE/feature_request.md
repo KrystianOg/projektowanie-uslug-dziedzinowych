@@ -27,9 +27,9 @@ assignees: ''
 
 <!-- How would this feature benefit users/the project? -->
 
-- 
-- 
-- 
+-
+-
+-
 
 ## Additional Context
 

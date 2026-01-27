@@ -6,7 +6,14 @@ from typing import Annotated, Literal
 
 import aio_pika
 from aio_pika import DeliveryMode
-from fastapi import Depends, FastAPI, HTTPException, Request, WebSocket, WebSocketDisconnect
+from fastapi import (
+    Depends,
+    FastAPI,
+    HTTPException,
+    Request,
+    WebSocket,
+    WebSocketDisconnect,
+)
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, ConfigDict, Field
 import redis.asyncio as redis
@@ -20,6 +27,7 @@ from .database import (
 )
 
 origins = ["http://localhost:3000"]
+
 
 def env_or_default(key: str, default: str) -> str:
     value = os.getenv(key, "").strip()
@@ -84,7 +92,7 @@ async def lifespan(app: FastAPI):
         await rabbit_channel.close()
         await rabbit_connection.close()
         await redis_client.close()
-        await redis_client.wait_closed()
+        await redis_client.wait_closed()  # type: ignore
 
 
 app = FastAPI(lifespan=lifespan)
@@ -144,16 +152,12 @@ async def cache_signal(cache: redis.Redis, signal: SignalResponse) -> None:
     await cache.publish(REDIS_PUBSUB_CHANNEL, encoded)
 
 
-async def publish_signal(
-    channel: aio_pika.Channel, signal: SignalResponse
-) -> None:
+async def publish_signal(channel: aio_pika.Channel, signal: SignalResponse) -> None:
     message = aio_pika.Message(
         body=signal.model_dump_json().encode("utf-8"),
         delivery_mode=DeliveryMode.PERSISTENT,
     )
-    await channel.default_exchange.publish(
-        message, routing_key=SIGNAL_QUEUE_NAME
-    )
+    await channel.default_exchange.publish(message, routing_key=SIGNAL_QUEUE_NAME)
 
 
 RedisDep = Annotated[redis.Redis, Depends(get_redis)]
@@ -230,9 +234,7 @@ async def get_stats():
 
 
 @app.websocket("/ws")
-async def websocket_endpoint(
-    websocket: WebSocket, cache: RedisDep
-):
+async def websocket_endpoint(websocket: WebSocket, cache: RedisDep):
     await websocket.accept()
     latest = await fetch_latest_signals(cache)
     await websocket.send_json(

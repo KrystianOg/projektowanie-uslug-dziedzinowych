@@ -1,0 +1,34 @@
+extends: default
+
+rules:
+  # Allow long lines (for URLs, etc.)
+  line-length:
+    max: 120
+    level: warning
+
+  # Allow document start without ---
+  document-start: disable
+
+  # Indentation
+  indentation:
+    spaces: 2
+    indent-sequences: true
+
+  # Comments
+  comments:
+    min-spaces-from-content: 1
+
+  # Allow duplicate keys (sometimes needed in examples)
+  key-duplicates: disable
+
+  # Truthy values
+  truthy:
+    allowed-values: ['true', 'false', 'yes', 'no', 'on', 'off']
+    check-keys: false
+
+ignore: |
+  node_modules/
+  venv/
+  .venv/
+  dist/
+  build/

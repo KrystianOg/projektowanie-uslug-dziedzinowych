@@ -1,16 +1,17 @@
 import os
 from typing import Optional
-from datetime import datetime
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy import text
 import logging
 
 logger = logging.getLogger(__name__)
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://admin:admin@db:5432/trading_db")
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 engine = create_async_engine(DATABASE_URL, echo=False, pool_pre_ping=True)
-async_session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+async_session_factory = async_sessionmaker(
+    engine, class_=AsyncSession, expire_on_commit=False
+)
 
 
 async def save_trade(
@@ -22,7 +23,7 @@ async def save_trade(
     status: str = "submitted",
     alpaca_order_id: Optional[str] = None,
     error_message: Optional[str] = None,
-    signal_id: Optional[int] = None
+    signal_id: Optional[int] = None,
 ) -> Optional[int]:
     """Save an executed trade to the database and return its ID."""
     try:
@@ -48,19 +49,27 @@ async def save_trade(
                     "confidence": confidence,
                     "status": status,
                     "alpaca_order_id": alpaca_order_id,
-                    "error_message": error_message
-                }
+                    "error_message": error_message,
+                },
             )
             await session.commit()
             trade_id = result.fetchone()[0]
-            logger.info("Saved trade id=%s: %s %s quantity=%.6f", trade_id, alpaca_symbol, action, quantity)
+            logger.info(
+                "Saved trade id=%s: %s %s quantity=%.6f",
+                trade_id,
+                alpaca_symbol,
+                action,
+                quantity,
+            )
             return trade_id
     except Exception as exc:
         logger.error("Failed to save trade: %s", exc)
         return None
 
 
-async def find_signal_by_data(symbol: str, action: str, timestamp_str: str) -> Optional[int]:
+async def find_signal_by_data(
+    symbol: str, action: str, timestamp_str: str
+) -> Optional[int]:
     """Find a signal ID by matching symbol, action, and timestamp."""
     try:
         async with async_session_factory() as session:
@@ -77,8 +86,8 @@ async def find_signal_by_data(symbol: str, action: str, timestamp_str: str) -> O
                     "symbol": symbol,
                     "action": action,
                     # Match timestamp prefix (allows for some formatting differences)
-                    "timestamp_pattern": f"{timestamp_str[:19]}%"
-                }
+                    "timestamp_pattern": f"{timestamp_str[:19]}%",
+                },
             )
             row = result.fetchone()
             return row[0] if row else None

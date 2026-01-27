@@ -1,64 +1,59 @@
 <script setup lang="ts">
-import { computed, onMounted } from 'vue'
-import { storeToRefs } from 'pinia'
-import { useTradingStore } from '@/stores/trading'
-import { useAPIGateway } from '@/composables/useAPIGateway'
+import { computed, onMounted } from "vue";
+import { storeToRefs } from "pinia";
+import { useTradingStore } from "@/stores/trading";
+import { useAPIGateway } from "@/composables/useAPIGateway";
 
-const store = useTradingStore()
-const { reconnect } = useAPIGateway()
+const store = useTradingStore();
+const { reconnect } = useAPIGateway();
 
-const {
-  signals,
-  quotes,
-  connectionStatus,
-  lastError,
-  lastMessageTime
-} = storeToRefs(store)
+const { signals, quotes, connectionStatus, lastError, lastMessageTime } =
+  storeToRefs(store);
 
 const formatTime = (dateStr: string) => {
-  return new Date(dateStr).toLocaleTimeString()
-}
+  return new Date(dateStr).toLocaleTimeString();
+};
 
 const formatPrice = (price: number) => {
-  if (price === undefined || price === null) return '-'
-  return price.toLocaleString('en-US', {
+  if (price === undefined || price === null) return "-";
+  return price.toLocaleString("en-US", {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2
-  })
-}
+    maximumFractionDigits: 2,
+  });
+};
 
 const formatTimestamp = (dateStr: string) => {
-  const date = new Date(dateStr)
-  const now = new Date()
-  const diff = now.getTime() - date.getTime()
-  const seconds = Math.floor(diff / 1000)
+  const date = new Date(dateStr);
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+  const seconds = Math.floor(diff / 1000);
 
-  if (seconds < 5) return 'Just now'
-  if (seconds < 60) return `${seconds}s ago`
-  const minutes = Math.floor(seconds / 60)
-  if (minutes < 60) return `${minutes}m ago`
-  return date.toLocaleTimeString()
-}
+  if (seconds < 5) return "Just now";
+  if (seconds < 60) return `${seconds}s ago`;
+  const minutes = Math.floor(seconds / 60);
+  if (minutes < 60) return `${minutes}m ago`;
+  return date.toLocaleTimeString();
+};
 
 const connectionStatusClass = computed(() => ({
-  'status-connected': connectionStatus.value === 'connected',
-  'status-connecting': connectionStatus.value === 'connecting',
-  'status-disconnected': connectionStatus.value === 'disconnected',
-  'status-error': connectionStatus.value === 'error'
-}))
+  "status-connected": connectionStatus.value === "connected",
+  "status-connecting": connectionStatus.value === "connecting",
+  "status-disconnected": connectionStatus.value === "disconnected",
+  "status-error": connectionStatus.value === "error",
+}));
 
 const quotesList = computed(() => {
-  return Object.entries(quotes.value).map(([, quote]) => quote)
-})
+  return Object.entries(quotes.value).map(([, quote]) => quote);
+});
 
 const lastUpdateFormatted = computed(() => {
-  if (!lastMessageTime.value) return 'Never'
-  return formatTimestamp(lastMessageTime.value.toISOString())
-})
+  if (!lastMessageTime.value) return "Never";
+  return formatTimestamp(lastMessageTime.value.toISOString());
+});
 
 onMounted(() => {
   // WebSocket connection is initiated by useAPIGateway
-})
+});
 </script>
 
 <template>
@@ -89,20 +84,20 @@ onMounted(() => {
     <section class="section">
       <h2>Live Market Quotes</h2>
       <div class="quotes-grid">
-        <div
-          v-for="quote in quotesList"
-          :key="quote.symbol"
-          class="quote-card"
-        >
+        <div v-for="quote in quotesList" :key="quote.symbol" class="quote-card">
           <div class="quote-symbol">{{ quote.symbol }}</div>
           <div class="quote-prices">
             <div class="price-row">
               <span class="price-label">Bid</span>
-              <span class="price-value bid">${{ formatPrice(quote.bid_price) }}</span>
+              <span class="price-value bid"
+                >${{ formatPrice(quote.bid_price) }}</span
+              >
             </div>
             <div class="price-row">
               <span class="price-label">Ask</span>
-              <span class="price-value ask">${{ formatPrice(quote.ask_price) }}</span>
+              <span class="price-value ask"
+                >${{ formatPrice(quote.ask_price) }}</span
+              >
             </div>
           </div>
           <div class="quote-time">{{ formatTime(quote.timestamp) }}</div>
@@ -133,13 +128,23 @@ onMounted(() => {
             </span>
           </div>
           <div class="signal-body">
-            <p class="signal-headline">{{ signal.headline || 'No headline available' }}</p>
+            <p class="signal-headline">
+              {{ signal.headline || "No headline available" }}
+            </p>
             <div class="signal-meta">
-              <span v-if="signal.sentiment" class="sentiment-tag" :class="getSentimentClass(signal.sentiment)">
+              <span
+                v-if="signal.sentiment"
+                class="sentiment-tag"
+                :class="getSentimentClass(signal.sentiment)"
+              >
                 {{ signal.sentiment }}
               </span>
-              <span v-if="signal.source" class="source-tag">{{ signal.source }}</span>
-              <span class="signal-time">{{ formatTimestamp(signal.timestamp) }}</span>
+              <span v-if="signal.source" class="source-tag">{{
+                signal.source
+              }}</span>
+              <span class="signal-time">{{
+                formatTimestamp(signal.timestamp)
+              }}</span>
             </div>
           </div>
         </div>
@@ -153,11 +158,11 @@ onMounted(() => {
 
 <script lang="ts">
 function getSentimentClass(sentiment?: string): string {
-  if (!sentiment) return ''
-  const s = sentiment.toLowerCase()
-  if (s.includes('positive')) return 'sentiment-positive'
-  if (s.includes('negative')) return 'sentiment-negative'
-  return 'sentiment-neutral'
+  if (!sentiment) return "";
+  const s = sentiment.toLowerCase();
+  if (s.includes("positive")) return "sentiment-positive";
+  if (s.includes("negative")) return "sentiment-negative";
+  return "sentiment-neutral";
 }
 </script>
 
@@ -216,7 +221,7 @@ function getSentimentClass(sentiment?: string): string {
 }
 
 .status-connected .status-dot {
-  background: #4CAF50;
+  background: #4caf50;
 }
 
 .status-connecting {
@@ -248,8 +253,13 @@ function getSentimentClass(sentiment?: string): string {
 }
 
 @keyframes pulse {
-  0%, 100% { opacity: 1; }
-  50% { opacity: 0.5; }
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.5;
+  }
 }
 
 .last-update {
@@ -259,7 +269,7 @@ function getSentimentClass(sentiment?: string): string {
 
 .reconnect-btn {
   padding: 0.5rem 1rem;
-  background: #2196F3;
+  background: #2196f3;
   color: white;
   border: none;
   border-radius: 4px;
@@ -344,7 +354,7 @@ function getSentimentClass(sentiment?: string): string {
 }
 
 .price-value.bid {
-  color: #4CAF50;
+  color: #4caf50;
 }
 
 .price-value.ask {
@@ -374,7 +384,7 @@ function getSentimentClass(sentiment?: string): string {
 }
 
 .signal-card.buy {
-  border-left-color: #4CAF50;
+  border-left-color: #4caf50;
 }
 
 .signal-card.sell {

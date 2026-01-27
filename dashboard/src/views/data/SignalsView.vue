@@ -1,51 +1,51 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
-import { api, type Signal } from '@/services/api'
+import { ref, onMounted } from "vue";
+import { api, type Signal } from "@/services/api";
 
-const signals = ref<Signal[]>([])
-const loading = ref(true)
-const error = ref<string | null>(null)
-const limit = ref(50)
-const offset = ref(0)
+const signals = ref<Signal[]>([]);
+const loading = ref(true);
+const error = ref<string | null>(null);
+const limit = ref(50);
+const offset = ref(0);
 
 const loadSignals = async () => {
-  loading.value = true
-  error.value = null
+  loading.value = true;
+  error.value = null;
   try {
-    signals.value = await api.getSignals(limit.value, offset.value)
+    signals.value = await api.getSignals(limit.value, offset.value);
   } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Failed to load signals'
+    error.value = err instanceof Error ? err.message : "Failed to load signals";
   } finally {
-    loading.value = false
+    loading.value = false;
   }
-}
+};
 
 const nextPage = () => {
-  offset.value += limit.value
-  loadSignals()
-}
+  offset.value += limit.value;
+  loadSignals();
+};
 
 const prevPage = () => {
-  offset.value = Math.max(0, offset.value - limit.value)
-  loadSignals()
-}
+  offset.value = Math.max(0, offset.value - limit.value);
+  loadSignals();
+};
 
 const getSentimentClass = (sentiment?: string) => {
-  if (!sentiment) return ''
-  if (sentiment.includes('positive')) return 'sentiment-positive'
-  if (sentiment.includes('negative')) return 'sentiment-negative'
-  return 'sentiment-neutral'
-}
+  if (!sentiment) return "";
+  if (sentiment.includes("positive")) return "sentiment-positive";
+  if (sentiment.includes("negative")) return "sentiment-negative";
+  return "sentiment-neutral";
+};
 
 const getActionClass = (action: string) => {
-  return action === 'buy' ? 'action-buy' : 'action-sell'
-}
+  return action === "buy" ? "action-buy" : "action-sell";
+};
 
 const formatDate = (dateString: string) => {
-  return new Date(dateString).toLocaleString()
-}
+  return new Date(dateString).toLocaleString();
+};
 
-onMounted(loadSignals)
+onMounted(loadSignals);
 </script>
 
 <template>
@@ -85,19 +85,30 @@ onMounted(loadSignals)
                   {{ signal.action.toUpperCase() }}
                 </span>
               </td>
-              <td class="confidence">{{ (signal.confidence * 100).toFixed(1) }}%</td>
+              <td class="confidence">
+                {{ (signal.confidence * 100).toFixed(1) }}%
+              </td>
               <td>
-                <span v-if="signal.sentiment" class="badge" :class="getSentimentClass(signal.sentiment)">
+                <span
+                  v-if="signal.sentiment"
+                  class="badge"
+                  :class="getSentimentClass(signal.sentiment)"
+                >
                   {{ signal.sentiment }}
                 </span>
               </td>
               <td class="headline">
-                <a v-if="signal.url" :href="signal.url" target="_blank" rel="noopener">
-                  {{ signal.headline || '-' }}
+                <a
+                  v-if="signal.url"
+                  :href="signal.url"
+                  target="_blank"
+                  rel="noopener"
+                >
+                  {{ signal.headline || "-" }}
                 </a>
-                <span v-else>{{ signal.headline || '-' }}</span>
+                <span v-else>{{ signal.headline || "-" }}</span>
               </td>
-              <td class="source">{{ signal.source || '-' }}</td>
+              <td class="source">{{ signal.source || "-" }}</td>
               <td class="timestamp">{{ formatDate(signal.timestamp) }}</td>
             </tr>
           </tbody>
@@ -107,7 +118,9 @@ onMounted(loadSignals)
       <div class="pagination">
         <button @click="prevPage" :disabled="offset === 0">Previous</button>
         <span>Showing {{ offset + 1 }} - {{ offset + signals.length }}</span>
-        <button @click="nextPage" :disabled="signals.length < limit">Next</button>
+        <button @click="nextPage" :disabled="signals.length < limit">
+          Next
+        </button>
       </div>
     </div>
   </main>
@@ -134,7 +147,7 @@ onMounted(loadSignals)
 
 .controls button {
   padding: 0.5rem 1rem;
-  background: #4CAF50;
+  background: #4caf50;
   color: white;
   border: none;
   border-radius: 4px;
@@ -278,7 +291,7 @@ onMounted(loadSignals)
 
 .pagination button {
   padding: 0.5rem 1rem;
-  background: #2196F3;
+  background: #2196f3;
   color: white;
   border: none;
   border-radius: 4px;

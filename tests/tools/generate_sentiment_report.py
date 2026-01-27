@@ -37,9 +37,7 @@ def build_pipeline():
     )
     tokenizer = AutoTokenizer.from_pretrained(model_name)
     model = AutoModelForSequenceClassification.from_pretrained(model_name)
-    return pipeline(
-        "text-classification", model=model, tokenizer=tokenizer, top_k=None
-    )
+    return pipeline("text-classification", model=model, tokenizer=tokenizer, top_k=None)
 
 
 def load_sentences() -> Iterable[str]:

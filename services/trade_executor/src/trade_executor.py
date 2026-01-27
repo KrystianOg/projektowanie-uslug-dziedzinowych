@@ -1,5 +1,4 @@
 import os
-import asyncio
 from typing import Optional
 from alpaca.trading.client import TradingClient
 from alpaca.trading.requests import MarketOrderRequest
@@ -8,12 +7,16 @@ from models import Signal
 from database import save_trade, find_signal_by_data
 
 import logging
+
 logger = logging.getLogger(__name__)
 
-ALPACA_API_KEY = os.getenv('ALPACA_API_KEY', '')
-ALPACA_SECRET =os.getenv('ALPACA_SECRET', '')
+ALPACA_API_KEY = os.getenv("ALPACA_API_KEY", "")
+ALPACA_SECRET = os.getenv("ALPACA_SECRET", "")
 
-trading_client = TradingClient(api_key=ALPACA_API_KEY, secret_key=ALPACA_SECRET, paper=True)
+trading_client = TradingClient(
+    api_key=ALPACA_API_KEY, secret_key=ALPACA_SECRET, paper=True
+)
+
 
 class TradeExecutor:
     history: list[MarketOrderRequest] = []
@@ -30,7 +33,7 @@ class TradeExecutor:
             symbol=alpaca_symbol,
             qty=quantity,
             side=signal.action,
-            time_in_force=TimeInForce.GTC  # Crypto requires GTC (Good Till Cancelled)
+            time_in_force=TimeInForce.GTC,  # Crypto requires GTC (Good Till Cancelled)
         )
 
         alpaca_order_id: Optional[str] = None
@@ -43,7 +46,9 @@ class TradeExecutor:
             alpaca_order_id = str(order_response.id) if order_response else None
             status = "submitted"
             self.history.append(market_order_data)
-            logger.info(f"Made a trade {signal.action} {quantity} {alpaca_symbol} (original: {signal.symbol})")
+            logger.info(
+                f"Made a trade {signal.action} {quantity} {alpaca_symbol} (original: {signal.symbol})"
+            )
         except Exception as exc:
             status = "failed"
             error_message = str(exc)
@@ -51,9 +56,7 @@ class TradeExecutor:
 
         # Find the signal_id from the database
         signal_id = await find_signal_by_data(
-            signal.symbol,
-            str(signal.action.value),
-            signal.timestamp.isoformat()
+            signal.symbol, str(signal.action.value), signal.timestamp.isoformat()
         )
 
         # Save trade to database
@@ -66,13 +69,12 @@ class TradeExecutor:
             status=status,
             alpaca_order_id=alpaca_order_id,
             error_message=error_message,
-            signal_id=signal_id
+            signal_id=signal_id,
         )
 
-
     def close_all_positions(self):
-        """
-        Closes all open positions and cancels all open orders.
+        """Closes all open positions and cancels all open orders.
+
         Only use in some critical situations!
         """
         trading_client.close_all_positions(cancel_orders=True)
@@ -84,4 +86,4 @@ class TradeExecutor:
         Default: 0.001 BTC base amount (~ $100 at $100k/BTC)
         """
         base_amount = 0.001
-        return base_amount * signal.confidence 
+        return base_amount * signal.confidence

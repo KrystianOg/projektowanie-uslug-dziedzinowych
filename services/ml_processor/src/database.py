@@ -1,5 +1,5 @@
 import os
-from typing import Any, Dict, List, Optional
+from typing import List, Optional
 from datetime import datetime
 from sqlalchemy.ext.asyncio import create_async_engine, AsyncSession, async_sessionmaker
 from sqlalchemy import text
@@ -7,10 +7,12 @@ import logging
 
 logger = logging.getLogger(__name__)
 
-DATABASE_URL = os.getenv("DATABASE_URL", "postgresql+asyncpg://admin:admin@db:5432/trading_db")
+DATABASE_URL = os.getenv("DATABASE_URL")
 
 engine = create_async_engine(DATABASE_URL, echo=False, pool_pre_ping=True)
-async_session_factory = async_sessionmaker(engine, class_=AsyncSession, expire_on_commit=False)
+async_session_factory = async_sessionmaker(
+    engine, class_=AsyncSession, expire_on_commit=False
+)
 
 
 async def save_article(
@@ -20,7 +22,7 @@ async def save_article(
     url: Optional[str] = None,
     source: Optional[str] = None,
     symbols: Optional[List[str]] = None,
-    published_at: Optional[datetime] = None
+    published_at: Optional[datetime] = None,
 ) -> Optional[int]:
     """Save an article to the database and return its ID."""
     try:
@@ -28,12 +30,14 @@ async def save_article(
             # Check if article with this URL already exists
             if url:
                 result = await session.execute(
-                    text("SELECT id FROM articles WHERE url = :url"),
-                    {"url": url}
+                    text("SELECT id FROM articles WHERE url = :url"),  # type: ignore
+                    {"url": url},
                 )
                 existing = result.fetchone()
                 if existing:
-                    logger.debug("Article with URL %s already exists (id=%s)", url, existing[0])
+                    logger.debug(
+                        "Article with URL %s already exists (id=%s)", url, existing[0]
+                    )
                     return existing[0]
 
             # Insert new article
@@ -42,7 +46,7 @@ async def save_article(
                     INSERT INTO articles (headline, summary, text, url, source, symbols, published_at)
                     VALUES (:headline, :summary, :text, :url, :source, :symbols, :published_at)
                     RETURNING id
-                """),
+                """),  # type: ignore
                 {
                     "headline": headline,
                     "summary": summary,
@@ -50,8 +54,8 @@ async def save_article(
                     "url": url,
                     "source": source,
                     "symbols": symbols or [],
-                    "published_at": published_at
-                }
+                    "published_at": published_at,
+                },
             )
             await session.commit()
             article_id = result.fetchone()[0]
@@ -74,7 +78,7 @@ async def save_signal(
     url: Optional[str] = None,
     source: Optional[str] = None,
     source_type: Optional[str] = None,
-    article_id: Optional[int] = None
+    article_id: Optional[int] = None,
 ) -> Optional[int]:
     """Save a trading signal to the database and return its ID."""
     try:
@@ -105,12 +109,18 @@ async def save_signal(
                     "url": url,
                     "source": source,
                     "source_type": source_type,
-                    "article_id": article_id
-                }
+                    "article_id": article_id,
+                },
             )
             await session.commit()
             signal_id = result.fetchone()[0]
-            logger.info("Saved signal id=%s: %s %s confidence=%.2f", signal_id, symbol, action, confidence)
+            logger.info(
+                "Saved signal id=%s: %s %s confidence=%.2f",
+                signal_id,
+                symbol,
+                action,
+                confidence,
+            )
             return signal_id
     except Exception as exc:
         logger.error("Failed to save signal: %s", exc)
