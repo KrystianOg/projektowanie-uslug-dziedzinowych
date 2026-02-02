@@ -1,0 +1,252 @@
+[
+  {
+    "text": "Apple shares surge after record iPhone sales in Q4.",
+    "label": "positive",
+    "score": 0.9996992349624634
+  },
+  {
+    "text": "Tesla stock drops as production misses analyst targets.",
+    "label": "negative",
+    "score": 0.9983308911323547
+  },
+  {
+    "text": "Amazon announces major investment in renewable energy projects.",
+    "label": "positive",
+    "score": 0.9857603907585144
+  },
+  {
+    "text": "Netflix faces subscriber slowdown amid intensified competition.",
+    "label": "negative",
+    "score": 0.9980543851852417
+  },
+  {
+    "text": "Google unveils AI-powered tools to boost advertising revenue.",
+    "label": "positive",
+    "score": 0.9995682835578918
+  },
+  {
+    "text": "Microsoft reports double-digit cloud growth for Azure.",
+    "label": "positive",
+    "score": 0.9996567964553833
+  },
+  {
+    "text": "Meta Platforms struggles as users complain about latest interface changes.",
+    "label": "negative",
+    "score": 0.9954248070716858
+  },
+  {
+    "text": "Nvidia posts blockbuster earnings led by strong GPU demand.",
+    "label": "positive",
+    "score": 0.9996494054794312
+  },
+  {
+    "text": "JP Morgan warns of recession risks impacting lending margins.",
+    "label": "negative",
+    "score": 0.9983649849891663
+  },
+  {
+    "text": "Goldman Sachs upgrades Intel on turnaround expectations.",
+    "label": "positive",
+    "score": 0.9996292591094971
+  },
+  {
+    "text": "Disney parks remain resilient despite macroeconomic uncertainty.",
+    "label": "positive",
+    "score": 0.9987455606460571
+  },
+  {
+    "text": "Airbnb bookings jump as travel demand rebounds globally.",
+    "label": "positive",
+    "score": 0.9996514320373535
+  },
+  {
+    "text": "Boeing delays deliveries due to quality concerns in supply chain.",
+    "label": "negative",
+    "score": 0.9931690692901611
+  },
+  {
+    "text": "Coca-Cola expands zero-sugar lineup in response to consumer trends.",
+    "label": "positive",
+    "score": 0.9975263476371765
+  },
+  {
+    "text": "PepsiCo issues cautious guidance because of rising commodity costs.",
+    "label": "negative",
+    "score": 0.998188316822052
+  },
+  {
+    "text": "Zoom Video sees enterprise churn as workers return to offices.",
+    "label": "neutral",
+    "score": 0.9997527003288269
+  },
+  {
+    "text": "Spotify announces profitability milestone driven by podcast ads.",
+    "label": "positive",
+    "score": 0.9994033575057983
+  },
+  {
+    "text": "Uber reaches positive free cash flow on higher trip volumes.",
+    "label": "positive",
+    "score": 0.9996606111526489
+  },
+  {
+    "text": "Lyft stock sinks after guidance fails to impress investors.",
+    "label": "negative",
+    "score": 0.9982847571372986
+  },
+  {
+    "text": "PayPal launches new rewards card to attract premium users.",
+    "label": "neutral",
+    "score": 0.9751144051551819
+  },
+  {
+    "text": "Square rebrands as Block to emphasize crypto strategy expansion.",
+    "label": "neutral",
+    "score": 0.9991196990013123
+  },
+  {
+    "text": "Rivian faces production setbacks due to battery component shortages.",
+    "label": "negative",
+    "score": 0.9953100085258484
+  },
+  {
+    "text": "Ford boosts dividend following strong demand for electric trucks.",
+    "label": "positive",
+    "score": 0.9996626377105713
+  },
+  {
+    "text": "General Motors lowers outlook amid semiconductor supply kinks.",
+    "label": "negative",
+    "score": 0.9982848763465881
+  },
+  {
+    "text": "ADP data suggests payroll growth beating expectations.",
+    "label": "positive",
+    "score": 0.9996386766433716
+  },
+  {
+    "text": "Costco membership renewals hit all-time high, supporting margins.",
+    "label": "positive",
+    "score": 0.9996300935745239
+  },
+  {
+    "text": "Target warns about inventory glut affecting upcoming quarters.",
+    "label": "negative",
+    "score": 0.9966146349906921
+  },
+  {
+    "text": "Shopify merchants benefit from upgraded fulfillment network.",
+    "label": "positive",
+    "score": 0.9994567036628723
+  },
+  {
+    "text": "Etsy sellers protest fee hikes, raising platform tensions.",
+    "label": "negative",
+    "score": 0.9901179671287537
+  },
+  {
+    "text": "Visa volume growth accelerates as cross-border travel recovers.",
+    "label": "positive",
+    "score": 0.9996588230133057
+  },
+  {
+    "text": "Mastercard highlights resilient consumer spending trends abroad.",
+    "label": "positive",
+    "score": 0.999450147151947
+  },
+  {
+    "text": "Robinhood trims staff again following trading slowdown.",
+    "label": "negative",
+    "score": 0.9003150463104248
+  },
+  {
+    "text": "Coinbase gains after regulators approve Bitcoin ETF listing.",
+    "label": "positive",
+    "score": 0.9996013045310974
+  },
+  {
+    "text": "Binance faces heavy fines tied to anti-money-laundering failures.",
+    "label": "negative",
+    "score": 0.5173539519309998
+  },
+  {
+    "text": "Starbucks reports strong same-store sales in North America.",
+    "label": "positive",
+    "score": 0.9996685981750488
+  },
+  {
+    "text": "McDonald's experiments with dynamic pricing to counter inflation.",
+    "label": "neutral",
+    "score": 0.9998675584793091
+  },
+  {
+    "text": "Nike sees weaker China demand impacting quarterly revenue.",
+    "label": "negative",
+    "score": 0.9986104965209961
+  },
+  {
+    "text": "Adidas rebounds after high-profile collaborations boost sales.",
+    "label": "positive",
+    "score": 0.999637246131897
+  },
+  {
+    "text": "AMD beats expectations as data center chips gain traction.",
+    "label": "positive",
+    "score": 0.9996242523193359
+  },
+  {
+    "text": "Qualcomm forecasts headwinds from softer smartphone shipments.",
+    "label": "negative",
+    "score": 0.9985678195953369
+  },
+  {
+    "text": "Salesforce raises guidance after enterprise demand picks up.",
+    "label": "positive",
+    "score": 0.9996638298034668
+  },
+  {
+    "text": "ServiceNow signs multi-year deals, strengthening backlog visibility.",
+    "label": "positive",
+    "score": 0.9996639490127563
+  },
+  {
+    "text": "Twilio shares slide amid customer rationalization efforts.",
+    "label": "negative",
+    "score": 0.9985343217849731
+  },
+  {
+    "text": "Snowflake reiterates long-term growth targets despite macro noise.",
+    "label": "positive",
+    "score": 0.9942097663879395
+  },
+  {
+    "text": "Palantir receives new government contract boosting backlog.",
+    "label": "positive",
+    "score": 0.9995489716529846
+  },
+  {
+    "text": "DocuSign struggles with seat expansion in post-pandemic environment.",
+    "label": "negative",
+    "score": 0.9968775510787964
+  },
+  {
+    "text": "Intuit benefits from small-business digitization tailwinds.",
+    "label": "positive",
+    "score": 0.9996541738510132
+  },
+  {
+    "text": "SoFi achieves profitability milestone thanks to lending strength.",
+    "label": "positive",
+    "score": 0.9996654987335205
+  },
+  {
+    "text": "BlockFi creditors brace for lower recoveries after bankruptcy.",
+    "label": "negative",
+    "score": 0.9923640489578247
+  },
+  {
+    "text": "BlackRock launches new ESG ETF aimed at European investors.",
+    "label": "neutral",
+    "score": 0.9998682737350464
+  }
+]

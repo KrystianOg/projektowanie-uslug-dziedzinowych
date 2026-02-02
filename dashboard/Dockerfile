@@ -8,8 +8,8 @@ ARG VITE_API_GATEWAY_WS
 ENV VITE_API_GATEWAY_HTTP_BASE=${VITE_API_GATEWAY_HTTP_BASE}
 ENV VITE_API_GATEWAY_WS=${VITE_API_GATEWAY_WS}
 
-RUN corepack enable
-RUN corepack prepare yarn@4 --activate
+RUN corepack enable \
+    && corepack prepare yarn@4 --activate
 
 COPY package*.json yarn.lock .yarnrc.yml ./
 COPY .yarn ./.yarn
