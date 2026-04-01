@@ -12,7 +12,8 @@ RUN corepack enable \
     && corepack prepare yarn@4 --activate
 
 COPY package*.json yarn.lock .yarnrc.yml ./
-COPY .yarn ./.yarn
+RUN mkdir -p ./.yarn/
+COPY .yarn* ./.yarn
 
 RUN yarn install --immutable
 COPY . .
